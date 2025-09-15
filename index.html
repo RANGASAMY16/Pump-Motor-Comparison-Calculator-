@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pump & Motor Comparison Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>🚰 Pump & Motor Comparison Calculator ⚡</h2>
+    
+    <label for="volume">Water Volume (litres):</label>
+    <input type="number" id="volume" placeholder="Enter litres of water">
+
+    <label for="flow">Pump Flow Rate (litres/min):</label>
+    <input type="number" id="flow" placeholder="Enter flow rate">
+
+    <label for="head">Head Height (m):</label>
+    <input type="number" id="head" placeholder="Enter head in meters">
+
+    <label for="pumpEff">Pump Efficiency (%):</label>
+    <input type="number" id="pumpEff" placeholder="Enter pump efficiency (e.g. 70)">
+
+    <button onclick="calculate()">Compare Motors</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    function calculate() {
+  let volume = parseFloat(document.getElementById("volume").value);
+  let flow = parseFloat(document.getElementById("flow").value);
+  let head = parseFloat(document.getElementById("head").value);
+  let pumpEff = parseFloat(document.getElementById("pumpEff").value);
+  if (isNaN(volume) || isNaN(flow) || isNaN(head) || isNaN(pumpEff) || flow <= 0) {
+    document.getElementById("result").innerHTML = "<b style='color:red;'>⚠ Please enter valid values.</b>";
+    return;
+  }
+  // Time calculation
+  let timeMinutes = volume / flow;
+  let timeHours = timeMinutes / 60;
+  // Pump Power calculation
+  let rho = 1000; // water density kg/m3
+  let g = 9.81;   // gravity m/s2
+  let Q = (flow / 1000) / 60; // flow in m3/s
+  let etaPump = pumpEff / 100;
+  let pumpPower = (rho * g * Q * head) / (etaPump * 1000); // in kW
+  // Motor efficiencies (typical values)
+  let inductionEff = 0.85; // 85%
+  let bldcEff = 0.92;      // 92%
+  // Motor input powers
+  let inductionInput = pumpPower / inductionEff;
+  let bldcInput = pumpPower / bldcEff;
+  document.getElementById("result").innerHTML = `
+    <h3>Results:</h3>
+    <p>⏱ Time Required: <b>${timeMinutes.toFixed(2)} minutes</b> (${timeHours.toFixed(2)} hours)</p>
+    <p>⚡ Pump Power Output: <b>${pumpPower.toFixed(2)} kW</b></p>
+    <table>
+      <tr>
+        <th>Motor Type</th>
+        <th>Efficiency (%)</th>
+        <th>Input Power Required (kW)</th>
+      </tr>
+      <tr>
+        <td>Induction Motor</td>
+        <td>85%</td>
+        <td>${inductionInput.toFixed(2)}</td>
+      </tr>
+      <tr>
+        <td>BLDC Motor</td>
+        <td>92%</td>
+        <td>${bldcInput.toFixed(2)}</td>
+      </tr>
+    </table>
+  `;
+}
+  
+  </script>
+</body>
+</html>
